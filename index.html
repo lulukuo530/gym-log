@@ -32,6 +32,15 @@
   <ul id="plist"></ul>
 </dialog>
 
+<dialog id="paste" aria-label="貼上整堂課">
+  <div class="pastebox">
+    <b>貼上整堂課</b>
+    <p class="muted small">一行一個動作，動作名稱在前、組數在後。第一行可以寫日期（例如 12/15）。</p>
+    <textarea id="ptext" rows="10" placeholder="12/15&#10;DL 六角槓 80KG S1R3；100KG S3R2/3/0&#10;L-P Down 寬 60/55KG S3R10/12/12&#10;揹槓登階 Air S3R6" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <div class="row end"><button class="btn" id="pcancel">取消</button><button class="btn p" id="pgo">加入這堂課</button></div>
+  </div>
+</dialog>
+
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

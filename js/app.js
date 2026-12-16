@@ -3,6 +3,7 @@ import { ANIM, draw, startAnim } from "./anim.js";
 import { parseEntry, groupSets, chipText, topSet, toKg, fmtSet } from "./parse.js";
 import * as db from "./db.js";
 import { SEED, ADDED } from "./seed.js";
+import { parsePaste, matchExercise, keyOf } from "./match.js";
 
 const VERSION = 1;
 const app = document.getElementById("app");
@@ -158,14 +159,20 @@ function previewHTML(src) {
 }
 
 function itemEditHTML(it, i, n) {
-  const m = ex(it.ex), prev = prevFor(it.ex);
-  return `<section class="card" data-i="${i}">
+  const m = ex(it.ex), prev = it.ex ? prevFor(it.ex) : null;
+  const title = it.ex ? `<div class="name">${esc(m.n)}</div><div class="tag">${esc(m.part)}</div>`
+    : `<div class="name warn">⚠️ 找不到「${esc(it.from)}」</div><div class="tag">選一個現有的動作，或新增成新動作</div>`;
+  const fix = !it.ex ? `<div class="row fix"><button class="btn sm p" data-act="swap">選動作</button><button class="btn sm" data-act="newFromRaw">＋ 新增「${esc(it.from)}」</button></div>`
+    : it.unsure ? `<div class="row fix"><span class="warn small">⚠️ 從「${esc(it.from)}」猜的，對嗎？</span><button class="btn sm p" data-act="ok">對</button><button class="btn sm" data-act="swap">換動作</button></div>` : "";
+  return `<section class="card${!it.ex || it.unsure ? " attn" : ""}" data-i="${i}">
     <div class="top"><span class="num">${String(i + 1).padStart(2, "0")}</span>
-      <div class="grow"><div class="name">${esc(m.n)}</div><div class="tag">${esc(m.part)}</div></div>
+      <div class="grow">${title}</div>
       <div class="mini">
+        ${it.ex && !it.unsure ? `<button class="icon" data-act="swap" aria-label="換動作">⇄</button>` : ""}
         <button class="icon" data-act="up" ${i === 0 ? "disabled" : ""} aria-label="上移">↑</button>
         <button class="icon" data-act="down" ${i === n - 1 ? "disabled" : ""} aria-label="下移">↓</button>
         <button class="icon" data-act="rm" aria-label="移除">✕</button></div></div>
+    ${fix}
     <textarea data-src rows="2" placeholder="例：80/90/95 KG × 5/5/3" autocapitalize="off" autocomplete="off" spellcheck="false">${esc(it.src)}</textarea>
     <div class="preview">${previewHTML(it.src)}</div>
     ${prev ? `<div class="prev"><span class="muted small">上次 ${fmtDate(prev.s.date)}：${esc(groupSets(prev.it.sets).map(chipText).join(" · ") || prev.it.src)}</span>
@@ -174,6 +181,7 @@ function itemEditHTML(it, i, n) {
 }
 
 function renderEdit() {
+  const needFix = draft.items.filter(it => !it.ex || it.unsure).length;
   const last = S.sessions.filter(s => s.id !== draft.id).sort((a, b) => b.date.localeCompare(a.date))[0];
   render(`
     <header class="bar"><button class="btn" data-act="cancel">取消</button><h1>${draft.isNew ? "補記一堂課" : "編輯"}</h1><button class="btn p" data-act="save">儲存</button></header>
@@ -182,8 +190,9 @@ function renderEdit() {
       <label class="field">備註<input type="text" id="snote" value="${esc(draft.note)}" placeholder="選填，例如：今天精神不好"></label>
     </div>
     ${draft.isNew && !draft.items.length && last ? `<button class="btn wide" data-act="copyLast">複製上一堂（${fmtDate(last.date)}）的動作當起點</button>` : ""}
+    ${needFix ? `<div class="tip">有 ${needFix} 個動作要確認（⚠️），確認完再儲存。</div>` : ""}
     <div id="items">${draft.items.map((it, i) => itemEditHTML(it, i, draft.items.length)).join("")}</div>
-    <button class="btn wide p2" data-act="add">＋ 加動作</button>
+    <div class="row two"><button class="btn wide p2" data-act="add">＋ 加動作</button><button class="btn wide p2" data-act="paste">📋 貼上整堂課</button></div>
     <details class="help"><summary>快速輸入怎麼寫？</summary>
       <table>
         <tr><td><code>80/90/95 × 5/5/3</code></td><td>三組：80×5、90×5、95×3</td></tr>
@@ -222,6 +231,14 @@ function renderEdit() {
       return;
     }
     if (act === "add") return openPicker(exId => { draft.items.push({ id: uid(), ex: exId, src: "", sets: [] }); dirty = true; renderEdit(); focusLast(); });
+    if (act === "paste") return openPaste();
+    if (act === "swap") return openPicker(id => { const it = draft.items[i]; it.ex = id; it.unsure = false; dirty = true; renderEdit(); });
+    if (act === "ok") { draft.items[i].unsure = false; dirty = true; return renderEdit(); }
+    if (act === "newFromRaw") {
+      const it = draft.items[i], id = "c_" + uid().slice(0, 8);
+      S.exercises[id] = { id, n: it.from, part: "", q: "", a: "", cues: [], custom: true };
+      save(); it.ex = id; it.unsure = false; dirty = true; return renderEdit();
+    }
     if (act === "copyLast") {
       const last = S.sessions.filter(s => s.id !== draft.id).sort((a, b) => b.date.localeCompare(a.date))[0];
       draft.items = last.items.map(it => ({ id: uid(), ex: it.ex, src: it.src, sets: [] }));
@@ -244,6 +261,12 @@ function focusLast() { const all = app.querySelectorAll("[data-src]"); const t =
 
 async function saveDraft() {
   if (!draft.date) return alert("請選日期");
+  const missing = draft.items.filter(it => !it.ex).length;
+  if (missing) return alert(`還有 ${missing} 個動作沒有對應到動作庫，請先選動作或新增。`);
+  const unsure = draft.items.filter(it => it.unsure).length;
+  if (unsure && !confirm(`還有 ${unsure} 個 ⚠️ 沒確認，照目前的對應儲存？`)) return;
+  S.learned = S.learned || {};
+  for (const it of draft.items) if (it.from) S.learned[keyOf(it.from)] = it.ex;
   const s = { id: draft.id, date: draft.date, note: draft.note.trim(), items: draft.items.map(it => ({ id: it.id, ex: it.ex, src: it.src.trim(), sets: parseEntry(it.src).sets })) };
   const i = S.sessions.findIndex(x => x.id === s.id);
   if (i >= 0) S.sessions[i] = s; else S.sessions.push(s);
@@ -252,6 +275,27 @@ async function saveDraft() {
   dirty = false;
   location.replace("#/s/" + s.id);
 }
+
+// ---------- 貼上整堂課 ----------
+const pasteDlg = document.getElementById("paste");
+function openPaste() {
+  $("#ptext", pasteDlg).value = "";
+  pasteDlg.showModal();
+  setTimeout(() => $("#ptext", pasteDlg).focus(), 50);
+}
+$("#pcancel", pasteDlg).addEventListener("click", () => pasteDlg.close());
+$("#pgo", pasteDlg).addEventListener("click", () => {
+  const r = parsePaste($("#ptext", pasteDlg).value, +(draft.date || today()).slice(0, 4));
+  if (!r.entries.length) return alert("沒有讀到任何動作。一行寫一個動作，例如：DL 六角槓 80KG S1R3");
+  if (r.date && (draft.isNew || !draft.items.length)) draft.date = r.date;
+  for (const e of r.entries) {
+    const m = matchExercise(e.raw, S.exercises, S.learned || {});
+    draft.items.push({ id: uid(), ex: m.id, src: e.src, sets: [], from: e.raw, unsure: m.status === "unsure" });
+  }
+  dirty = true;
+  pasteDlg.close();
+  renderEdit();
+});
 
 // ---------- 選動作 ----------
 const pick = document.getElementById("pick");
@@ -428,7 +472,7 @@ async function importData(f) {
   try { d = JSON.parse(await f.text()); } catch { return alert("這不是有效的備份檔"); }
   if (!d || !Array.isArray(d.sessions) || typeof d.exercises !== "object") return alert("這不是重訓紀錄本的備份檔");
   if (!confirm(`匯入 ${d.sessions.length} 堂課？目前手機上的資料會被取代。`)) return;
-  S = { v: VERSION, exercises: d.exercises, sessions: d.sessions, added: d.added || ADDED.map(x => x.id), lastBackup: d.lastBackup || Date.now() };
+  S = { v: VERSION, exercises: d.exercises, sessions: d.sessions, added: d.added || ADDED.map(x => x.id), learned: d.learned || {}, lastBackup: d.lastBackup || Date.now() };
   mergeBuiltins(); await save(); go("#/");
 }
 

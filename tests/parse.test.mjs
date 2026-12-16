@@ -60,3 +60,15 @@ test("print seed (visual check)", () => {
     console.log(s.date, ex.padEnd(10), "|", groupSets(r.sets).map(chipText).join(" · "), r.notes.length ? "  📝 " + r.notes.join(" / ") : "");
   }
 });
+
+test("coach shorthand S3R12", () => {
+  assert.deepEqual(chips("Air S3R12"), ["Air × 12（3 組）"]);
+  assert.deepEqual(chips("80KG S1R3；100KG S3R2/3/0"), ["80 KG × 3", "100 KG × 2", "100 KG × 3", "100 KG × 0"]);
+  assert.deepEqual(chips("60/55KG S3R10/12/12"), ["60 KG × 10", "55 KG × 12（2 組）"]);
+  assert.deepEqual(parseEntry("3min.\n55→65RPM 不太行").notes, ["55→65RPM 不太行"]);
+  assert.deepEqual(chips("3min."), ["3 分鐘"]);
+});
+
+test("a missed set (0 reps) is not the best set", () => {
+  assert.equal(topSet(parseEntry("120KG S1R0\n100KG S1R2").sets).w, 100);
+});

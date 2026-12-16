@@ -52,5 +52,11 @@ ohp:{n:"坐姿 Smith OHP",part:"肩 · 三頭",q:"seated smith machine overhead 
 lpd:{n:"L-P Down 窄距（滑輪下拉）",part:"背闊肌 · 二頭",q:"close grip lat pulldown",a:"lpd",cues:["大腿卡在墊子下，窄握把手，身體微微後傾","先沉肩，再用手肘往下拉到上胸","不要用身體往後甩來借力","慢慢放回到手臂伸直"]},
 facepull:{n:"Face Pull 寬距",part:"後肩 · 中下斜方 · 旋轉肌袖",q:"wide grip face pull",a:"facepull",cues:["纜繩約臉部高度，寬握繩索或把手","往臉的方向拉，手肘高、往兩側打開","拉到底時順勢外旋，拳頭到耳朵旁","身體不要後仰，慢慢放回"]},
 clean:{n:"落地 Clean 教學",part:"全身爆發 · 臀腿 · 協調",q:"kettlebell clean from floor",a:"clean",cues:["壺鈴／啞鈴在雙腳之間，髖鉸鏈握起","髖爆發站起，把重量拉近身體","手肘往下翻，重量輕輕落到肩前（架式位置），膝蓋微彎接住","控制放回地面；技術細節依教練示範為準"]},
-declpush:{n:"彈力帶下斜 Push Up",part:"上胸 · 前肩 · 三頭",q:"decline push up resistance band",a:"declpush",cues:["腳放在箱子上，手撐地，身體成一直線","彈力帶繞在上背、兩手壓住，增加阻力","下放到胸口接近地面，再推回","核心收緊，不要塌腰；彈力帶顏色依指示"]}
+declpush:{n:"彈力帶下斜 Push Up",part:"上胸 · 前肩 · 三頭",q:"decline push up resistance band",a:"declpush",cues:["腳放在箱子上，手撐地，身體成一直線","彈力帶繞在上背、兩手壓住，增加阻力","下放到胸口接近地面，再推回","核心收緊，不要塌腰；彈力帶顏色依指示"]},
+crawl:{n:"6→4 前爬",part:"核心 · 肩穩定 · 協調",q:"bear crawl forward",a:"scappush",cues:["從六點撐地（雙手、雙膝、雙腳尖）開始，背部平直","膝蓋離地約一個拳頭高，變成四點支撐","對側手腳同時往前爬，骨盆和背部保持穩定不晃","核心收緊、呼吸不要憋；起始姿勢與步伐依教練示範為準"]},
+hipair:{n:"髖飛機",part:"臀中肌 · 單腳髖穩定 · 髖旋轉",q:"hip airplane exercise",a:"hipair",cues:["單腳站立，支撐腳膝蓋微彎","髖鉸鏈往前傾，身體與後腳接近一直線（T 字）","骨盆往外打開再轉回來，轉的是支撐腳的髖關節","全程保持平衡，可以扶牆或桿子輔助"]},
+hipflexohp:{n:"髖屈肌等長 Bench 30 秒 + 髖屈 OHP",part:"髖屈肌 · 核心 · 肩",q:"hip flexor isometric bench overhead press",a:"morgan",cues:["先做髖屈肌等長：單腳抬膝撐在 Bench 上，維持 30 秒","接著維持髖屈姿勢，做單手或雙手肩推 OHP","骨盆保持水平、肋骨收好，不要後仰","兩段怎麼接、重量與次數依教練示範為準"]},
+smithrdlrow:{n:"Smith RDL + Bent Row",part:"臀腿後側 · 背闊肌 · 中背",q:"smith machine romanian deadlift bent over row",a:"bbrow",cues:["RDL：膝蓋微彎，髖往後推讓槓沿大腿下滑，背部維持中立","停在大腿後側有拉伸感的位置，接著做 Bent Row 把槓拉向肚臍","划完放下，再用臀部把身體推回站直","全程背不要拱，頸部跟著脊椎"]},
+lpdw:{n:"L-P Down 寬距（滑輪下拉）",part:"背闊肌 · 大圓肌",q:"wide grip lat pulldown",a:"lpd",cues:["大腿卡在墊子下，寬握把手（比肩寬），身體微微後傾","先沉肩，再用手肘往下、往後拉到上胸","不要用身體往後甩來借力","慢慢放回到手臂伸直"]},
+stepup:{n:"揹槓登階",part:"股四頭 · 臀 · 單腳穩定",q:"barbell step up",a:"stepup",cues:["槓放上背，面對箱子站好","一腳整個踩上箱子，用這隻腳推起站上去，後腳不要蹬地借力","站穩後再控制下來","膝蓋跟著腳尖方向，軀幹保持挺直；每側做完再換邊"]}
 };

@@ -5,6 +5,7 @@
 //   橘 + 藍綠 3 × 8          → 3 sets, band-assisted, 8 reps
 //   9 格 3 × 12             → 3 sets at rack level 9
 //   4 組 × 40 秒            → 4 sets of 40 s
+//   100KG S3R2/3/0          → coach shorthand: 3 sets, 2/3/0 reps
 //
 // One line = one group of sets. A line that only has a load (weight / band / level / Air)
 // applies to the next line. A line with nothing recognisable is kept as a note.
@@ -47,6 +48,8 @@ const timeMult = u => u && /^(分鐘|分|min)$/i.test(u) ? 60 : 1;
 function normalize(line) {
   return line.normalize("NFKC")
     .replace(/([\d組])\s*[xX*✕✖]\s*(?=\d)/g, "$1×")
+    // Coach shorthand: S3R12 = 3 sets × 12 reps
+    .replace(/(^|[^A-Za-z])S\s*(\d+)\s*R\s*(?=\d)/gi, "$1$2組×")
     .replace(/\s+/g, " ").trim();
 }
 
@@ -72,7 +75,7 @@ export function parseLine(raw) {
   take(RE.lvl, m => { L.lvl = parseInt(m[1], 10); });
   take(RE.band, m => { L.B = listOf(m[1], x => x); });
   take(RE.air, () => { L.air = true; });
-  L.tag = s.replace(/[·・,，、:：()（）]/g, " ").replace(/\s+/g, " ").trim();
+  L.tag = s.replace(/[·・,，、:：()（）.。]/g, " ").replace(/\s+/g, " ").trim().replace(/^[+＋\s]+|[+＋\s]+$/g, "");
   return L;
 }
 
@@ -159,6 +162,7 @@ export function topSet(sets) {
   let best = null;
   for (const s of sets) {
     const kg = toKg(s);
+    if (s.r === 0) continue; // a missed set doesn't count
     if (kg != null && kg > 0 && (!best || kg > toKg(best))) best = s;
   }
   return best;

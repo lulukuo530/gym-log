@@ -2,7 +2,7 @@ import { BUILTIN } from "./library.js";
 import { ANIM, draw, startAnim } from "./anim.js";
 import { parseEntry, groupSets, chipText, topSet, toKg, fmtSet } from "./parse.js";
 import * as db from "./db.js";
-import { SEED } from "./seed.js";
+import { SEED, ADDED } from "./seed.js";
 
 const VERSION = 1;
 const app = document.getElementById("app");
@@ -30,6 +30,16 @@ function freshState() {
     items: x.items.map(([ex, src]) => ({ id: uid(), ex, src, sets: parseEntry(src).sets })),
   });
   return s;
+}
+function mergeAdded() {
+  S.added = S.added || [];
+  for (const x of ADDED) {
+    if (S.added.includes(x.id)) continue;
+    S.added.push(x.id);
+    if (S.sessions.some(s => s.id === x.id)) continue;
+    S.sessions.push({ id: x.id, date: x.date, note: "", items: x.items.map(([ex, src]) => ({ id: uid(), ex, src, sets: parseEntry(src).sets })) });
+  }
+  sortSessions();
 }
 function mergeBuiltins() {
   for (const [id, m] of Object.entries(BUILTIN)) if (!S.exercises[id]) S.exercises[id] = { id, ...m, builtin: true };
@@ -418,7 +428,7 @@ async function importData(f) {
   try { d = JSON.parse(await f.text()); } catch { return alert("這不是有效的備份檔"); }
   if (!d || !Array.isArray(d.sessions) || typeof d.exercises !== "object") return alert("這不是重訓紀錄本的備份檔");
   if (!confirm(`匯入 ${d.sessions.length} 堂課？目前手機上的資料會被取代。`)) return;
-  S = { v: VERSION, exercises: d.exercises, sessions: d.sessions, lastBackup: d.lastBackup || Date.now() };
+  S = { v: VERSION, exercises: d.exercises, sessions: d.sessions, added: d.added || ADDED.map(x => x.id), lastBackup: d.lastBackup || Date.now() };
   mergeBuiltins(); await save(); go("#/");
 }
 
@@ -427,6 +437,7 @@ async function init() {
   try { S = await db.load(); } catch (e) { console.error(e); }
   if (!S) { S = freshState(); }
   mergeBuiltins();
+  mergeAdded();
   await save();
   db.persist();
   addEventListener("hashchange", () => { if (dirty && !location.hash.startsWith("#/edit")) dirty = false; route(); });

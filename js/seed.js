@@ -23,3 +23,11 @@ export const SEED = [
 {date:"2026-10-05",items:[["bike","3 分鐘\n50→60 RPM"],["lunge","1 × 8"],["sidep","2 × 12"],["sidesq","2 × 20"],["dl","40 KG\n3 × 10"],
  ["sqj","3 × 10"],["dog","橘色彈力帶\n3 × 10"],["mine","Air\n3 × 8"],["dead","3 × 10"]]}
 ];
+
+// Sessions added after the first release. Each is imported once, by id, so a phone that
+// already has data gets it on next open; deleting it afterwards keeps it deleted.
+export const ADDED = [
+{id:"add-2026-12-15",date:"2026-12-15",items:[["bike","3min.\n55→65RPM 不太行"],["lunge","S1R8"],["crawl","S2R6"],["hipair","S2R8"],
+ ["hipflexohp","S2R8"],["pausedl","50KG S1R5"],["dl","80KG S1R3\n100KG S3R2/3/0"],["smithrdlrow","Air S3R12"],
+ ["lpdw","60/55KG S3R10/12/12"],["stepup","Air S3R6"]]}
+];

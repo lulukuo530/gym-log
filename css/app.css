@@ -87,3 +87,4 @@ dialog::backdrop{background:rgb(0 0 0 / .35)}
 #plist button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;width:100%;padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
 #plist button:active,#plist button:focus-visible{background:var(--bg)}
 #plist .newex{color:var(--accent);font-weight:600}
+.top-btn{flex:none;font-size:13px;padding:5px 12px}

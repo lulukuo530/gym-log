@@ -1,6 +1,6 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
 // Bump CACHE when releasing so old files get cleaned up.
-const CACHE = "gymlog-v1";
+const CACHE = "gymlog-v2";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css",
   "./js/app.js", "./js/anim.js", "./js/db.js", "./js/library.js", "./js/parse.js", "./js/seed.js",

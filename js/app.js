@@ -52,7 +52,7 @@ function lastUse() {
 // ---------- shared bits ----------
 const fig = (a, label) => a && ANIM[a] ? `<svg class="fig" viewBox="0 -8 120 104" data-a="${esc(a)}" role="img" aria-label="${esc(label)} 動作示範（火柴人動畫）"></svg>` : "";
 const chipsHTML = sets => `<div class="chips">${groupSets(sets).map(g => `<span class="chip">${esc(chipText(g))}</span>`).join("")}</div>`;
-const yt = m => m.q || m.n ? `<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.q || m.n)}">示範影片 ↗</a>` : "";
+const yt = (m, cls = "") => m.q || m.n ? `<a class="btn ${cls}" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.q || m.n)}">示範影片 ↗</a>` : "";
 const drawAll = () => document.querySelectorAll("svg.fig[data-a]").forEach(s => draw(s, 0));
 function setNav(tab) { document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false")); }
 function render(html, tab) { app.innerHTML = html; app.onclick = null; app.oninput = null; app.onchange = null; setNav(tab); drawAll(); }
@@ -104,10 +104,10 @@ function viewSession(id) {
       const m = ex(it.ex), notes = parseEntry(it.src).notes;
       return `<section class="card">
         <div class="top"><span class="num">${String(i + 1).padStart(2, "0")}</span>
-          <div class="grow"><a class="name" href="#/ex/${esc(it.ex)}">${esc(m.n)}</a><div class="tag">${esc(m.part)}</div></div></div>
+          <div class="grow"><a class="name" href="#/ex/${esc(it.ex)}">${esc(m.n)}</a><div class="tag">${esc(m.part)}</div></div>${yt(m, "p top-btn")}</div>
         ${chipsHTML(it.sets)}
         ${notes.length ? `<div class="muted small">📝 ${notes.map(esc).join(" / ")}</div>` : ""}
-        <div class="row"><button class="btn" data-tog="${i}" aria-expanded="false">動作要點</button>${yt(m)}</div>
+        <div class="row"><button class="btn" data-tog="${i}" aria-expanded="false">動作要點</button></div>
         <div class="info">${fig(m.a, m.n)}<ul>${(m.cues || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
       </section>`;
     }).join("")}`, "home");

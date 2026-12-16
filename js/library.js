@@ -53,7 +53,7 @@ lpd:{n:"L-P Down 窄距（滑輪下拉）",part:"背闊肌 · 二頭",q:"close g
 facepull:{n:"Face Pull 寬距",part:"後肩 · 中下斜方 · 旋轉肌袖",q:"wide grip face pull",a:"facepull",cues:["纜繩約臉部高度，寬握繩索或把手","往臉的方向拉，手肘高、往兩側打開","拉到底時順勢外旋，拳頭到耳朵旁","身體不要後仰，慢慢放回"]},
 clean:{n:"落地 Clean 教學",part:"全身爆發 · 臀腿 · 協調",q:"kettlebell clean from floor",a:"clean",cues:["壺鈴／啞鈴在雙腳之間，髖鉸鏈握起","髖爆發站起，把重量拉近身體","手肘往下翻，重量輕輕落到肩前（架式位置），膝蓋微彎接住","控制放回地面；技術細節依教練示範為準"]},
 declpush:{n:"彈力帶下斜 Push Up",part:"上胸 · 前肩 · 三頭",q:"decline push up resistance band",a:"declpush",cues:["腳放在箱子上，手撐地，身體成一直線","彈力帶繞在上背、兩手壓住，增加阻力","下放到胸口接近地面，再推回","核心收緊，不要塌腰；彈力帶顏色依指示"]},
-crawl:{n:"6→4 前爬",part:"核心 · 肩穩定 · 協調",q:"bear crawl forward",a:"scappush",cues:["從六點撐地（雙手、雙膝、雙腳尖）開始，背部平直","膝蓋離地約一個拳頭高，變成四點支撐","對側手腳同時往前爬，骨盆和背部保持穩定不晃","核心收緊、呼吸不要憋；起始姿勢與步伐依教練示範為準"]},
+crawl:{n:"6→4 前爬",part:"核心 · 肩穩定 · 協調",q:"bear crawl walkout plank",a:"crawl",cues:["熊爬姿勢開始：雙手雙腳撐地，膝蓋離地約一個拳頭，背部平直","腳不動，雙手往前爬 6 步，膝蓋慢慢伸直，到伏地挺身（高位棒式）姿勢","接著雙手再往前走 4 步，身體拉長，核心收緊、不要塌腰","依序收回：手往回 4 步回到伏地挺身，再往回 6 步回到熊爬","全程骨盆穩定、不要左右晃，呼吸不要憋"]},
 hipair:{n:"髖飛機",part:"臀中肌 · 單腳髖穩定 · 髖旋轉",q:"hip airplane exercise",a:"hipair",cues:["單腳站立，支撐腳膝蓋微彎","髖鉸鏈往前傾，身體與後腳接近一直線（T 字）","骨盆往外打開再轉回來，轉的是支撐腳的髖關節","全程保持平衡，可以扶牆或桿子輔助"]},
 hipflexohp:{n:"髖屈肌等長 Bench 30 秒 + 髖屈 OHP",part:"髖屈肌 · 核心 · 肩",q:"hip flexor isometric bench overhead press",a:"morgan",cues:["先做髖屈肌等長：單腳抬膝撐在 Bench 上，維持 30 秒","接著維持髖屈姿勢，做單手或雙手肩推 OHP","骨盆保持水平、肋骨收好，不要後仰","兩段怎麼接、重量與次數依教練示範為準"]},
 smithrdlrow:{n:"Smith RDL + Bent Row",part:"臀腿後側 · 背闊肌 · 中背",q:"smith machine romanian deadlift bent over row",a:"bbrow",cues:["RDL：膝蓋微彎，髖往後推讓槓沿大腿下滑，背部維持中立","停在大腿後側有拉伸感的位置，接著做 Bent Row 把槓拉向肚臍","划完放下，再用臀部把身體推回站直","全程背不要拱，頸部跟著脊椎"]},

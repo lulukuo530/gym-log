@@ -43,7 +43,11 @@ function mergeAdded() {
   sortSessions();
 }
 function mergeBuiltins() {
-  for (const [id, m] of Object.entries(BUILTIN)) if (!S.exercises[id]) S.exercises[id] = { id, ...m, builtin: true };
+  // Built-in moves follow app updates unless you've edited them yourself.
+  for (const [id, m] of Object.entries(BUILTIN)) {
+    const cur = S.exercises[id];
+    if (!cur || (cur.builtin && !cur.edited)) S.exercises[id] = { id, ...m, builtin: true };
+  }
 }
 const save = () => db.save(S);
 const ex = id => S.exercises[id] || { id, n: "（已刪除的動作）", part: "", cues: [] };
@@ -424,6 +428,7 @@ function viewExEdit(id) {
       Object.assign(m, {
         n, part: $("#ep").value.trim(), alias: $("#ea").value.trim(), a: $("#eanim").value, q: $("#eq").value.trim(),
         cues: $("#ec").value.split("\n").map(s => s.trim()).filter(Boolean),
+        edited: true,
       });
       S.exercises[m.id] = m;
       await save();

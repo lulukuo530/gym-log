@@ -95,3 +95,10 @@ dialog::backdrop{background:rgb(0 0 0 / .35)}
 .pastebox{display:flex;flex-direction:column;gap:10px;padding:16px}
 .pastebox p{margin:0}
 #ptext{min-height:220px}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{font:inherit;font-size:13px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.vchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.vtag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 8px;vertical-align:2px;margin-right:4px}
+.vrow{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.vrow input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.vrow textarea{width:100%;margin-top:4px}

@@ -3,24 +3,13 @@
 export const BUILTIN = {
 bike:{n:"Air Bike 暖身",part:"全身暖身 · 心肺",q:"air bike warm up",a:"bike",cues:["坐正、胸口打開，手腳同時出力","前半段維持約 50 RPM，後半段拉到 60 RPM","目標是微微出汗、心率上來，不要衝刺"]},
 lunge:{n:"弓步胸椎旋轉",part:"髖屈肌 · 胸椎活動度",q:"lunge with thoracic rotation",a:"lunge",cues:["前腳踩穩、後腿髖部往前推，維持弓步","內側手撐地，外側手臂往天花板打開旋轉","眼睛跟著手走，轉的是胸椎，不是腰","兩側做完再算一下"]},
-sidep:{n:"屈膝 Side Plank 髖屈伸",part:"核心側鏈 · 臀中肌",q:"bent knee side plank hip flexion extension",a:"sideplank",cues:["側撐屈膝，手肘在肩正下方，骨盆撐高","上方腿做髖屈伸（前後擺動），骨盆不要晃","下方腰不要塌，肩膀遠離耳朵"]},
-sidepcable:{n:"屈膝 Side Plank 髖屈伸 + Cable Row",part:"核心側鏈 · 臀中肌 · 背",q:"side plank cable row",a:"sideplank",cues:["側撐屈膝，手肘在肩正下方，骨盆撐高","上方手拉 Cable Row，或與髖屈伸交替進行","拉的時候身體不要被纜繩帶著轉，骨盆保持穩定","兩個動作怎麼組合依教練示範為準"]},
-sidesq:{n:"Side SQ + Front Raise",part:"臀腿 · 三角肌前束",q:"side squat front raise",a:"sidesq",cues:["往側邊踏一步下蹲，坐進髖部，另一腿伸直","起身回中間時做前平舉，手到肩高","膝蓋跟著腳尖方向，軀幹保持挺直"]},
-sidesq2:{n:"左右 Side SQ",part:"臀腿 · 髖內收肌",q:"lateral squat",a:"sidesq",cues:["往側邊踏一步下蹲，坐進髖部，另一腿伸直","膝蓋跟著腳尖方向，腳跟踩穩","軀幹保持挺直，左右交替"]},
 dl:{n:"六角槓硬舉",part:"臀腿後側 · 下背 · 握力",q:"hex bar deadlift form",a:"dl",cues:["站在槓心，雙腳與髖同寬，抓握把手","髖往後坐、胸口挺起，背部維持中立","用腳踩地板把地推開，站直時夾臀","下放時髖先退後，槓路貼近身體"]},
 pausedl:{n:"暫停硬舉",part:"臀腿後側 · 下背 · 位置控制",q:"paused deadlift",a:"pausedl",cues:["起槓方式與一般硬舉相同，背部維持中立","在離地後（約膝下）停 1–2 秒，維持張力與背部姿勢","停頓時不要讓槓離開身體，再一路站直夾臀","停頓位置依教練示範為準"]},
 sqj:{n:"空氣深蹲跳",part:"下肢爆發力",q:"squat jump form",a:"sqj",cues:["蹲到大腿接近平行，手臂往後擺","向上爆發跳起、手臂前擺","輕巧落地，膝蓋微彎緩衝，落地後馬上重新站穩"]},
 dog:{n:"下犬式 Push Up",part:"肩 · 胸 · 三頭",q:"downward dog push up resistance band",a:"dog",cues:["從下犬式開始，臀部在最高點","彎手肘讓頭與胸往手掌前方下滑","接著胸口往前推、身體向前，再推回下犬","彈力帶位置與阻力方向依教練示範為準"]},
 mine:{n:"地雷管高跪姿旋轉單手肩推",part:"核心抗旋轉 · 肩 · 髖穩定",q:"landmine half kneeling rotational single arm press",a:"mine",cues:["高跪姿，臀部夾緊、肋骨收好","握住槓端，順著旋轉帶到身側再推出","推的時候骨盆保持穩定，用核心與臀轉動","每側做完再換邊"]},
 dead:{n:"Dead Bug",part:"深層核心",q:"dead bug exercise",a:"dead",cues:["仰躺，手臂朝上、髖膝各 90 度","對側手與腳慢慢往外伸，下背壓住地板","吐氣伸出、吸氣收回，全程不要拱腰"]},
-hip90:{n:"90-90 Hip Switch 起身",part:"髖內外旋 · 髖關節活動度",q:"90 90 hip switch to stand",a:"hip90",cues:["坐在地上，前後兩腿都屈膝約 90 度，軀幹挺直","把兩膝一起轉向另一側，換成另一邊的 90-90","換邊後接起身站起來","過程中盡量少用手撐，做法細節依教練示範為準"]},
-hip90s:{n:"坐姿 90-90 轉髖",part:"髖內外旋 · 髖關節活動度",q:"seated 90 90 hip switch",a:"hip90s",cues:["坐在地上，前後兩腿都屈膝約 90 度，軀幹挺直","兩膝一起轉向另一側，換成另一邊的 90-90","盡量少用手撐，轉的是髖，不是用身體甩","後腳放滾筒的版本：後腳墊在滾筒上，活動範圍更大，依教練示範為準"]},
-cope:{n:"哥本哈根 摸斜對角",part:"髖內收肌 · 側核心",q:"copenhagen plank knee tuck",a:"cope",cues:["側撐，手肘在肩正下方，上方腳內側放在椅凳上，下方腿懸在凳下","骨盆撐高，身體成一直線","下方腿屈膝收向核心，同時上方手往斜對角伸去、摸到收回來的膝或腳","慢慢伸回，骨盆不要掉；換邊與摸的位置依教練示範為準"]},
-cope2:{n:"哥本哈根 腳跟放槓片踢直",part:"髖內收肌 · 側核心",q:"copenhagen plank",a:"cope",cues:["側撐，手肘在肩正下方，上方腳內側放在椅凳上","下方腿的腳跟放著小槓片，把下方腿踢直","骨盆撐高、身體成一直線，踢的時候骨盆不要晃","槓片放法與踢的方向依教練示範為準"]},
 bandhip:{n:"跪姿彈力帶髖爆發",part:"臀大肌 · 髖伸展爆發",q:"kneeling banded hip thrust hip drive",a:"bandhip",cues:["跪姿，彈力帶從身後固定、繞在髖部","髖往後坐，再快速往前推出，臀部夾緊","頂端身體成一直線，肋骨收好不要拱腰"]},
-swing:{n:"Swing 雙手",part:"髖鉸鏈 · 後側鏈爆發",q:"kettlebell swing form",a:"swing",cues:["這是髖鉸鏈，不是深蹲：屁股往後坐，背部維持中立","壺鈴向後甩進雙腿之間","髖爆發向前推，手臂只是引導，壺鈴自然飄到胸口高度","站直時夾臀，不要過度後仰"]},
-swing1:{n:"Swing 單手",part:"髖鉸鏈 · 抗旋轉核心",q:"one arm kettlebell swing",a:"swing",cues:["動作和雙手 Swing 相同，一次只用一隻手","肩膀與骨盆保持正對前方，不被壺鈴帶著轉","每側做完再換邊"]},
-swingalt:{n:"Swing 交換手",part:"髖鉸鏈 · 抗旋轉核心 · 協調",q:"kettlebell hand to hand swing",a:"swing",cues:["單手 Swing 的節奏，在壺鈴飄到最高點、短暫失重時換手","換手時另一隻手先準備好，握穩再往下甩","髖一樣是主要動力，肩膀與骨盆保持正對前方","不熟練時先用輕一點的重量練換手"]},
 swingcrab:{n:"Swing ＋ 螃蟹走",part:"髖鉸鏈爆發 · 臀中肌",q:"kettlebell swing lateral band walk",a:"swing",cues:["Swing：髖鉸鏈，屁股往後坐，髖爆發把壺鈴推出去","螃蟹走：半蹲往側邊走，膝蓋對準腳尖、不要內夾","兩個動作怎麼接、重量拿法依教練示範為準"]},
 snatch:{n:"SQ + Snatch (DB)",part:"全身爆發 · 臀腿 · 肩穩定",q:"dumbbell squat to snatch",a:"snatch",cues:["深蹲到底，啞鈴在雙腳之間","蹬地起身，髖伸展帶動啞鈴往上拉，手肘走在前面","啞鈴到頭頂時手臂鎖定、貼近耳側","下放時控制軌跡，回到深蹲"]},
 chin:{n:"Chin Up",part:"背闊肌 · 二頭肌",q:"band assisted chin up",a:"chin",cues:["反手握槓（掌心朝向自己），握距約與肩同寬","先沉肩、胸口打開，用背往下拉","下巴超過橫槓，不要聳肩","緩慢下放到手臂伸直"]},
@@ -49,7 +38,6 @@ smithlunge:{n:"Smith 弓步蹲",part:"股四頭 · 臀 · 單腳穩定",q:"smith
 bp:{n:"臥推 BP (Smith)",part:"胸 · 三頭 · 前肩",q:"smith machine bench press",a:"bp",cues:["仰躺，眼睛在槓下方，雙腳踩穩、肩胛往後下收","握距略寬於肩，解鎖後控制下放到胸口下緣","手肘與身體約 45–70 度，不要完全外開","推起時腳踩地、臀部不離開椅凳"]},
 invrow:{n:"仰臥 Row（反向划船）",part:"背闊肌 · 中背 · 核心",q:"inverted row",a:"invrow",cues:["槓放在指定格數，雙手握槓、身體在槓下方","腳跟著地，身體從頭到腳成一直線","把胸口拉向槓，肩胛先往後收","慢慢放回手臂伸直；格數越低越難"]},
 ohp:{n:"坐姿 Smith OHP",part:"肩 · 三頭",q:"seated smith machine overhead press",a:"ohp",cues:["坐直，背貼椅背，槓在下巴前方","肋骨收好，把槓往正上方推","推到頂端手臂伸直，頭稍微往前穿過","控制下放回到下巴高度"]},
-lpd:{n:"L-P Down 窄距（滑輪下拉）",part:"背闊肌 · 二頭",q:"close grip lat pulldown",a:"lpd",cues:["大腿卡在墊子下，窄握把手，身體微微後傾","先沉肩，再用手肘往下拉到上胸","不要用身體往後甩來借力","慢慢放回到手臂伸直"]},
 facepull:{n:"Face Pull 寬距",part:"後肩 · 中下斜方 · 旋轉肌袖",q:"wide grip face pull",a:"facepull",cues:["纜繩約臉部高度，寬握繩索或把手","往臉的方向拉，手肘高、往兩側打開","拉到底時順勢外旋，拳頭到耳朵旁","身體不要後仰，慢慢放回"]},
 clean:{n:"落地 Clean 教學",part:"全身爆發 · 臀腿 · 協調",q:"kettlebell clean from floor",a:"clean",cues:["壺鈴／啞鈴在雙腳之間，髖鉸鏈握起","髖爆發站起，把重量拉近身體","手肘往下翻，重量輕輕落到肩前（架式位置），膝蓋微彎接住","控制放回地面；技術細節依教練示範為準"]},
 declpush:{n:"彈力帶下斜 Push Up",part:"上胸 · 前肩 · 三頭",q:"decline push up resistance band",a:"declpush",cues:["腳放在箱子上，手撐地，身體成一直線","彈力帶繞在上背、兩手壓住，增加阻力","下放到胸口接近地面，再推回","核心收緊，不要塌腰；彈力帶顏色依指示"]},
@@ -57,6 +45,15 @@ crawl:{n:"6→4 前爬",part:"核心 · 肩穩定 · 協調",q:"bear crawl walko
 hipair:{n:"髖飛機",part:"臀中肌 · 單腳髖穩定 · 髖旋轉",q:"hip airplane exercise",a:"hipair",cues:["單腳站立，支撐腳膝蓋微彎","髖鉸鏈往前傾，身體與後腳接近一直線（T 字）","骨盆往外打開再轉回來，轉的是支撐腳的髖關節","全程保持平衡，可以扶牆或桿子輔助"]},
 hipflexohp:{n:"髖屈肌等長 Bench 30 秒 + 髖屈 OHP",part:"髖屈肌 · 核心 · 肩",q:"hip flexor isometric bench overhead press",a:"morgan",cues:["先做髖屈肌等長：單腳抬膝撐在 Bench 上，維持 30 秒","接著維持髖屈姿勢，做單手或雙手肩推 OHP","骨盆保持水平、肋骨收好，不要後仰","兩段怎麼接、重量與次數依教練示範為準"]},
 smithrdlrow:{n:"Smith RDL + Bent Row",part:"臀腿後側 · 背闊肌 · 中背",q:"smith machine romanian deadlift bent over row",a:"bbrow",cues:["RDL：膝蓋微彎，髖往後推讓槓沿大腿下滑，背部維持中立","停在大腿後側有拉伸感的位置，接著做 Bent Row 把槓拉向肚臍","划完放下，再用臀部把身體推回站直","全程背不要拱，頸部跟著脊椎"]},
-lpdw:{n:"L-P Down 寬距（滑輪下拉）",part:"背闊肌 · 大圓肌",q:"wide grip lat pulldown",a:"lpd",cues:["大腿卡在墊子下，寬握把手（比肩寬），身體微微後傾","先沉肩，再用手肘往下、往後拉到上胸","不要用身體往後甩來借力","慢慢放回到手臂伸直"]},
-stepup:{n:"揹槓登階",part:"股四頭 · 臀 · 單腳穩定",q:"barbell step up",a:"stepup",cues:["槓放上背，面對箱子站好","一腳整個踩上箱子，用這隻腳推起站上去，後腳不要蹬地借力","站穩後再控制下來","膝蓋跟著腳尖方向，軀幹保持挺直；每側做完再換邊"]}
+stepup:{n:"揹槓登階",part:"股四頭 · 臀 · 單腳穩定",q:"barbell step up",a:"stepup",cues:["槓放上背，面對箱子站好","一腳整個踩上箱子，用這隻腳推起站上去，後腳不要蹬地借力","站穩後再控制下來","膝蓋跟著腳尖方向，軀幹保持挺直；每側做完再換邊"]},
+// One move + selectable variants (變化). A variant's q/a/cues/part override the move's.
+copenhagen:{n:"哥本哈根 Copenhagen Plank",alias:"Copenhagen,哥本",part:"髖內收肌 · 側核心",q:"copenhagen plank",a:"cope",cues:["側撐，手肘在肩正下方，上方腳內側放在椅凳上","骨盆撐高，身體成一直線","下方腰不要塌，肩膀遠離耳朵"],variants:[{id:"basic",n:"基本款"},{id:"knee",n:"膝撐（較簡單）",q:"short lever copenhagen plank",cues:["側撐，上方腿的膝蓋內側放在椅凳上（力臂較短）","骨盆撐高，身體成一直線","撐不住先縮短秒數，不要讓骨盆掉下來"]},{id:"touch",n:"摸斜對角",q:"copenhagen plank knee tuck",cues:["側撐，手肘在肩正下方，上方腳內側放在椅凳上，下方腿懸在凳下","骨盆撐高，身體成一直線","下方腿屈膝收向核心，同時上方手往斜對角伸去、摸到收回來的膝或腳","慢慢伸回，骨盆不要掉；換邊與摸的位置依教練示範為準"]},{id:"kick",n:"腳跟放槓片踢直",q:"copenhagen plank",cues:["側撐，手肘在肩正下方，上方腳內側放在椅凳上","下方腿的腳跟放著小槓片，把下方腿踢直","骨盆撐高、身體成一直線，踢的時候骨盆不要晃","槓片放法與踢的方向依教練示範為準"]}]},
+kbswing:{n:"壺鈴 Swing",alias:"Swing,KB Swing",part:"髖鉸鏈 · 後側鏈爆發",q:"kettlebell swing form",a:"swing",cues:["這是髖鉸鏈，不是深蹲：屁股往後坐，背部維持中立","壺鈴向後甩進雙腿之間","髖爆發向前推，手臂只是引導，壺鈴自然飄到胸口高度","站直時夾臀，不要過度後仰"],variants:[{id:"two",n:"雙手"},{id:"one",n:"單手",part:"髖鉸鏈 · 抗旋轉核心",q:"one arm kettlebell swing",cues:["動作和雙手 Swing 相同，一次只用一隻手","肩膀與骨盆保持正對前方，不被壺鈴帶著轉","每側做完再換邊"]},{id:"alt",n:"交換手",part:"髖鉸鏈 · 抗旋轉核心 · 協調",q:"kettlebell hand to hand swing",cues:["單手 Swing 的節奏，在壺鈴飄到最高點、短暫失重時換手","換手時另一隻手先準備好，握穩再往下甩","髖一樣是主要動力，肩膀與骨盆保持正對前方","不熟練時先用輕一點的重量練換手"]}]},
+hip9090:{n:"90-90 轉髖",alias:"90-90,Hip Switch",part:"髖內外旋 · 髖關節活動度",q:"seated 90 90 hip switch",a:"hip90s",cues:["坐在地上，前後兩腿都屈膝約 90 度，軀幹挺直","兩膝一起轉向另一側，換成另一邊的 90-90","盡量少用手撐，轉的是髖，不是用身體甩","後腳放滾筒的版本：後腳墊在滾筒上，活動範圍更大，依教練示範為準"],variants:[{id:"seated",n:"坐姿"},{id:"stand",n:"Hip Switch 起身",q:"90 90 hip switch to stand",a:"hip90",cues:["坐在地上，前後兩腿都屈膝約 90 度，軀幹挺直","把兩膝一起轉向另一側，換成另一邊的 90-90","換邊後接起身站起來","過程中盡量少用手撐，做法細節依教練示範為準"]}]},
+pulldown:{n:"L-P Down 滑輪下拉",alias:"Lat Pulldown,LPD,下拉",part:"背闊肌 · 二頭",q:"lat pulldown",a:"lpd",cues:["大腿卡在墊子下，窄握把手，身體微微後傾","先沉肩，再用手肘往下拉到上胸","不要用身體往後甩來借力","慢慢放回到手臂伸直"],variants:[{id:"narrow",n:"窄距",q:"close grip lat pulldown"},{id:"wide",n:"寬距",part:"背闊肌 · 大圓肌",q:"wide grip lat pulldown",cues:["大腿卡在墊子下，寬握把手（比肩寬），身體微微後傾","先沉肩，再用手肘往下、往後拉到上胸","不要用身體往後甩來借力","慢慢放回到手臂伸直"]}]},
+sidesquat:{n:"Side SQ 側蹲",alias:"Side Squat,側蹲",part:"臀腿 · 髖內收肌",q:"lateral squat",a:"sidesq",cues:["往側邊踏一步下蹲，坐進髖部，另一腿伸直","膝蓋跟著腳尖方向，腳跟踩穩","軀幹保持挺直，左右交替"],variants:[{id:"lr",n:"左右"},{id:"raise",n:"+ Front Raise",part:"臀腿 · 三角肌前束",q:"side squat front raise",cues:["往側邊踏一步下蹲，坐進髖部，另一腿伸直","起身回中間時做前平舉，手到肩高","膝蓋跟著腳尖方向，軀幹保持挺直"]}]},
+sideplank:{n:"屈膝 Side Plank 髖屈伸",alias:"Side Plank,側棒",part:"核心側鏈 · 臀中肌",q:"bent knee side plank hip flexion extension",a:"sideplank",cues:["側撐屈膝，手肘在肩正下方，骨盆撐高","上方腿做髖屈伸（前後擺動），骨盆不要晃","下方腰不要塌，肩膀遠離耳朵"],variants:[{id:"basic",n:"基本款"},{id:"cable",n:"+ Cable Row",part:"核心側鏈 · 臀中肌 · 背",q:"side plank cable row",cues:["側撐屈膝，手肘在肩正下方，骨盆撐高","上方手拉 Cable Row，或與髖屈伸交替進行","拉的時候身體不要被纜繩帶著轉，骨盆保持穩定","兩個動作怎麼組合依教練示範為準"]}]},
 };
+
+// Old ids (before variants) → [move, variant]. Used to migrate saved records.
+export const MIGRATE = {cope:["copenhagen","touch"],cope2:["copenhagen","kick"],swing:["kbswing","two"],swing1:["kbswing","one"],swingalt:["kbswing","alt"],hip90:["hip9090","stand"],hip90s:["hip9090","seated"],lpd:["pulldown","narrow"],lpdw:["pulldown","wide"],sidesq2:["sidesquat","lr"],sidesq:["sidesquat","raise"],sidep:["sideplank","basic"],sidepcable:["sideplank","cable"]};

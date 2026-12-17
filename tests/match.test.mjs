@@ -28,8 +28,8 @@ test("split name from sets", () => {
 test("whole paste: date and every move matched", () => {
   const r = parsePaste(PASTE, 2026);
   assert.equal(r.date, "2026-12-15");
-  const got = r.entries.map(e => matchExercise(e.raw, EX).id);
-  assert.deepEqual(got, ["bike", "lunge", "crawl", "hipair", "hipflexohp", "pausedl", "dl", "smithrdlrow", "lpdw", "stepup"]);
+  const got = r.entries.map(e => { const m = matchExercise(e.raw, EX); return m.v ? `${m.id}#${m.v}` : m.id; });
+  assert.deepEqual(got, ["bike", "lunge", "crawl", "hipair", "hipflexohp", "pausedl", "dl", "smithrdlrow", "pulldown#wide", "stepup"]);
 });
 
 test("continuation lines join the move above", () => {
@@ -40,10 +40,17 @@ test("continuation lines join the move above", () => {
 
 test("unknown move is reported, learned names win", () => {
   assert.equal(matchExercise("土耳其起立", EX).status, "none");
-  assert.deepEqual(matchExercise("土耳其起立", EX, { "土耳其起立": "dead" }), { id: "dead", status: "sure" });
+  assert.deepEqual(matchExercise("土耳其起立", EX, { "土耳其起立": "dead" }), { id: "dead", v: null, status: "sure" });
+  assert.deepEqual(matchExercise("哥本", EX, { "哥本": "copenhagen#kick" }), { id: "copenhagen", v: "kick", status: "sure" });
 });
 
-test("narrow vs wide pulldown", () => {
-  assert.equal(matchExercise("L-P Down 窄", EX).id, "lpd");
+test("variants", () => {
+  assert.deepEqual(matchExercise("L-P Down 窄", EX), { id: "pulldown", v: "narrow", status: "sure" });
+  assert.deepEqual(matchExercise("L-P Down", EX), { id: "pulldown", v: null, status: "sure" });
+  assert.equal(matchExercise("哥本哈根 摸斜對角", EX).v, "touch");
+  assert.equal(matchExercise("Copenhagen Plank", EX).id, "copenhagen");
+  assert.equal(matchExercise("Swing 單手", EX).v, "one");
+  assert.equal(matchExercise("90-90 Hip Switch 起身", EX).v, "stand");
+  assert.equal(matchExercise("Side SQ + Front Raise", EX).v, "raise");
   assert.equal(matchExercise("BS", EX).id, "bs");
 });

@@ -72,37 +72,57 @@ function baseTokens(s) {
 const groupsOf = s => baseTokens(s).map(t => {
   const g = new Set([t]);
   for (const syn of SYN[t] || []) baseTokens(syn).forEach(x => g.add(x));
-  // a single CJK char also matches any bigram starting with it (寬 → 寬距)
   return g;
 });
 
-function score(query, ex) {
-  const qk = keyOf(query);
-  const names = [ex.n, ...String(ex.alias || "").split(/[,，、/]/)].filter(Boolean);
-  if (names.some(n => keyOf(n) === qk)) return 1;
-  const kt = new Set(names.flatMap(baseTokens));
+// How well a query covers one name (0..1)
+function scoreName(groups, name) {
+  const kt = new Set(baseTokens(name));
   if (!kt.size) return 0;
-  const groups = groupsOf(query);
-  if (!groups.length) return 0;
   const hit = new Set();
   let qm = 0;
   for (const g of groups) {
     let ok = false;
     for (const t of g) {
+      // a single CJK char also matches any bigram starting with it (寬 → 寬距)
       for (const k of kt) if (k === t || (t.length === 1 && /[㐀-鿿]/.test(t) && k.startsWith(t))) { hit.add(k); ok = true; }
     }
     if (ok) qm++;
   }
   return 0.7 * (qm / groups.length) + 0.3 * (hit.size / kt.size);
 }
+// ex: {n, alias}; the best of its name and each alias
+function score(query, ex) {
+  const qk = keyOf(query);
+  const names = [ex.n, ...String(ex.alias || "").split(/[,，、/]/).map(x => x.trim())].filter(Boolean);
+  if (names.some(n => keyOf(n) === qk)) return 1;
+  const groups = groupsOf(query);
+  if (!groups.length) return 0;
+  return Math.max(...names.map(n => scoreName(groups, n)));
+}
 
-// → {id, status: "sure" | "unsure" | "none"}
+// Each move is a candidate, and so is each of its variants ("L-P Down 寬距").
+function candidates(exercises) {
+  const out = [];
+  for (const ex of Object.values(exercises)) {
+    out.push({ id: ex.id, v: null, m: ex });
+    for (const v of ex.variants || []) out.push({ id: ex.id, v: v.id, m: { n: `${ex.n} ${v.n}`, alias: String(ex.alias || "").split(/[,，、/]/).filter(Boolean).map(a => `${a} ${v.n}`).join(",") } });
+  }
+  return out;
+}
+
+// → {id, v, status: "sure" | "unsure" | "none"}   (v = variant id or null)
 export function matchExercise(name, exercises, learned = {}) {
   const lk = learned[keyOf(name)];
-  if (lk && exercises[lk]) return { id: lk, status: "sure" };
-  const ranked = Object.values(exercises).map(ex => ({ id: ex.id, s: score(name, ex) })).sort((a, b) => b.s - a.s);
-  const [a, b] = ranked;
-  if (!a || a.s < 0.5) return { id: null, status: "none" };
+  if (lk) {
+    const [id, v = null] = String(lk).split("#");
+    if (exercises[id]) return { id, v: v && (exercises[id].variants || []).some(x => x.id === v) ? v : null, status: "sure" };
+  }
+  const ranked = candidates(exercises).map(c => ({ id: c.id, v: c.v, s: score(name, c.m) })).sort((a, b) => b.s - a.s);
+  const a = ranked[0];
+  if (!a || a.s < 0.5) return { id: null, v: null, status: "none" };
+  // only a different move counts as a rival; its own variants don't
+  const b = ranked.find(x => x.id !== a.id);
   const sure = a.s >= 0.85 && (!b || a.s - b.s >= 0.08);
-  return { id: a.id, status: sure ? "sure" : "unsure" };
+  return { id: a.id, v: a.v, status: sure ? "sure" : "unsure" };
 }

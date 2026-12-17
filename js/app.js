@@ -1,4 +1,4 @@
-import { BUILTIN } from "./library.js";
+import { BUILTIN, MIGRATE } from "./library.js";
 import { ANIM, draw, startAnim } from "./anim.js";
 import { parseEntry, groupSets, chipText, topSet, toKg, fmtSet } from "./parse.js";
 import * as db from "./db.js";
@@ -19,7 +19,10 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 
 // Animation templates for custom moves: key -> first built-in move that uses it
 const ANIM_LABEL = {};
-for (const [, m] of Object.entries(BUILTIN)) if (!ANIM_LABEL[m.a]) ANIM_LABEL[m.a] = m.n;
+for (const [, m] of Object.entries(BUILTIN)) {
+  if (!ANIM_LABEL[m.a]) ANIM_LABEL[m.a] = m.n;
+  for (const v of m.variants || []) if (v.a && !ANIM_LABEL[v.a]) ANIM_LABEL[v.a] = `${m.n} ${v.n}`;
+}
 
 let S; // app state: {v, exercises:{id:{...}}, sessions:[...], lastBackup}
 
@@ -49,14 +52,48 @@ function mergeBuiltins() {
     if (!cur || (cur.builtin && !cur.edited)) S.exercises[id] = { id, ...m, builtin: true };
   }
 }
+// Old separate moves (e.g. cope, cope2) became one move with variants.
+function migrate() {
+  S.exercises = S.exercises || {};
+  for (const [old, [id, v]] of Object.entries(MIGRATE)) {
+    const o = S.exercises[old];
+    if (o && o.builtin) {
+      // keep cues you had edited yourself, on the matching variant
+      const p = S.exercises[id], pv = p && (p.variants || []).find(x => x.id === v);
+      if (o.edited && pv && o.cues?.length) { pv.cues = o.cues; p.edited = true; }
+      delete S.exercises[old];
+    }
+  }
+  for (const s of S.sessions) for (const it of s.items) {
+    const t = MIGRATE[it.ex];
+    if (t && !S.exercises[it.ex]) { it.ex = t[0]; it.v = t[1]; }
+  }
+  for (const [k, val] of Object.entries(S.learned || {})) { const t = MIGRATE[val]; if (t && !S.exercises[val]) S.learned[k] = t.join("#"); }
+}
 const save = () => db.save(S);
 const ex = id => S.exercises[id] || { id, n: "（已刪除的動作）", part: "", cues: [] };
 const sortSessions = () => S.sessions.sort((a, b) => b.date.localeCompare(a.date));
+const variantsOf = m => (m && m.variants) || [];
+const varOf = (m, v) => v ? variantsOf(m).find(x => x.id === v) || null : null;
+// The move as done in a variant: variant cues / animation / video keywords override the move's
+function eff(id, v) {
+  const m = ex(id), x = varOf(m, v);
+  if (!x) return m;
+  return { ...m, ...x, id: m.id, n: m.n, vn: x.n, q: x.q || `${m.q || m.n} ${x.n}` };
+}
+const fullName = (id, v) => { const m = eff(id, v); return m.vn ? `${m.n}・${m.vn}` : m.n; };
 
-function history(exId) {
+function history(exId, v) {
   const out = [];
-  for (const s of S.sessions) for (const it of s.items) if (it.ex === exId) out.push({ s, it });
+  for (const s of S.sessions) for (const it of s.items) if (it.ex === exId && (v === undefined || it.v === v)) out.push({ s, it });
   return out.sort((a, b) => b.s.date.localeCompare(a.s.date));
+}
+// Variant to start with: the one you did last time, else the first
+function defaultV(exId) {
+  const vs = variantsOf(ex(exId));
+  if (!vs.length) return undefined;
+  const last = history(exId).find(({ it }) => it.v && vs.some(x => x.id === it.v));
+  return last ? last.it.v : vs[0].id;
 }
 function lastUse() {
   const m = {};
@@ -67,6 +104,7 @@ function lastUse() {
 // ---------- shared bits ----------
 const fig = (a, label) => a && ANIM[a] ? `<svg class="fig" viewBox="0 -8 120 104" data-a="${esc(a)}" role="img" aria-label="${esc(label)} 動作示範（火柴人動畫）"></svg>` : "";
 const chipsHTML = sets => `<div class="chips">${groupSets(sets).map(g => `<span class="chip">${esc(chipText(g))}</span>`).join("")}</div>`;
+const vchips = (m, cur, act = "var", all = false) => variantsOf(m).length ? `<div class="vchips">${all ? `<button class="vchip" data-act="${act}" data-v="" aria-pressed="${!cur}">全部</button>` : ""}${variantsOf(m).map(x => `<button class="vchip" data-act="${act}" data-v="${esc(x.id)}" aria-pressed="${cur === x.id}">${esc(x.n)}</button>`).join("")}</div>` : "";
 const yt = (m, cls = "") => m.q || m.n ? `<a class="btn ${cls}" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.q || m.n)}">示範影片 ↗</a>` : "";
 const drawAll = () => document.querySelectorAll("svg.fig[data-a]").forEach(s => draw(s, 0));
 function setNav(tab) { document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false")); }
@@ -76,14 +114,14 @@ function render(html, tab) { app.innerHTML = html; app.onclick = null; app.oninp
 let dirty = false;
 function route() {
   const p = (location.hash.slice(1) || "/").split("/").filter(Boolean);
-  const [a, b, c] = p;
+  const [a, b, c, d] = p;
   if (!a) viewHome();
   else if (a === "s" && b) viewSession(b);
   else if (a === "edit" && b) viewEdit(b);
   else if (a === "lib") viewLib();
   else if (a === "ex" && b === "new") viewExEdit(null);
   else if (a === "ex" && c === "edit") viewExEdit(b);
-  else if (a === "ex" && b) viewEx(b);
+  else if (a === "ex" && b) viewEx(b, c === "v" ? d : undefined);
   else if (a === "set") viewSettings();
   else viewHome();
   window.scrollTo(0, 0);
@@ -102,7 +140,7 @@ function viewHome() {
       <a class="card row-link" href="#/s/${s.id}">
         <div class="date"><b>${fmtDate(s.date)}</b><span>週${WD[new Date(s.date + "T00:00").getDay()]}</span></div>
         <div class="grow"><div class="sum">${s.items.length} 個動作${s.note ? " · " + esc(s.note) : ""}</div>
-        <div class="muted clip">${s.items.map(it => esc(ex(it.ex).n)).join("、")}</div></div>
+        <div class="muted clip">${s.items.map(it => esc(fullName(it.ex, it.v))).join("、")}</div></div>
       </a>`).join("") || `<p class="muted">還沒有紀錄，點「補記一堂課」開始。</p>`}
     </div>`, "home");
 }
@@ -116,10 +154,10 @@ function viewSession(id) {
     <header class="bar"><a class="btn" href="#/">‹ 紀錄</a><h1>${fmtDateLong(s.date)}</h1><a class="btn" href="#/edit/${s.id}">編輯</a></header>
     ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
     ${s.items.map((it, i) => {
-      const m = ex(it.ex), notes = parseEntry(it.src).notes;
+      const m = eff(it.ex, it.v), notes = parseEntry(it.src).notes;
       return `<section class="card">
         <div class="top"><span class="num">${String(i + 1).padStart(2, "0")}</span>
-          <div class="grow"><a class="name" href="#/ex/${esc(it.ex)}">${esc(m.n)}</a><div class="tag">${esc(m.part)}</div></div>${yt(m, "p top-btn")}</div>
+          <div class="grow"><a class="name" href="#/ex/${esc(it.ex)}${it.v ? "/v/" + esc(it.v) : ""}">${esc(m.n)}${m.vn ? ` <span class="vtag">${esc(m.vn)}</span>` : ""}</a><div class="tag">${esc(m.part)}</div></div>${yt(m, "p top-btn")}</div>
         ${chipsHTML(it.sets)}
         ${notes.length ? `<div class="muted small">📝 ${notes.map(esc).join(" / ")}</div>` : ""}
         <div class="row"><button class="btn" data-tog="${i}" aria-expanded="false">動作要點</button></div>
@@ -149,10 +187,10 @@ function viewEdit(id) {
   renderEdit();
 }
 
-function prevFor(exId) {
-  // Most recent earlier session that has this move (not the one being edited)
+function prevFor(exId, v) {
+  // Most recent earlier session that has this move (not the one being edited); same variant first
   const h = history(exId).filter(({ s }) => s.id !== draft.id && s.date <= draft.date);
-  return h[0] || null;
+  return (v && h.find(({ it }) => it.v === v)) || h[0] || null;
 }
 
 function previewHTML(src) {
@@ -163,7 +201,7 @@ function previewHTML(src) {
 }
 
 function itemEditHTML(it, i, n) {
-  const m = ex(it.ex), prev = it.ex ? prevFor(it.ex) : null;
+  const m = ex(it.ex), prev = it.ex ? prevFor(it.ex, it.v) : null;
   const title = it.ex ? `<div class="name">${esc(m.n)}</div><div class="tag">${esc(m.part)}</div>`
     : `<div class="name warn">⚠️ 找不到「${esc(it.from)}」</div><div class="tag">選一個現有的動作，或新增成新動作</div>`;
   const fix = !it.ex ? `<div class="row fix"><button class="btn sm p" data-act="swap">選動作</button><button class="btn sm" data-act="newFromRaw">＋ 新增「${esc(it.from)}」</button></div>`
@@ -177,9 +215,10 @@ function itemEditHTML(it, i, n) {
         <button class="icon" data-act="down" ${i === n - 1 ? "disabled" : ""} aria-label="下移">↓</button>
         <button class="icon" data-act="rm" aria-label="移除">✕</button></div></div>
     ${fix}
+    ${it.ex ? vchips(m, it.v) : ""}
     <textarea data-src rows="2" placeholder="例：80/90/95 KG × 5/5/3" autocapitalize="off" autocomplete="off" spellcheck="false">${esc(it.src)}</textarea>
     <div class="preview">${previewHTML(it.src)}</div>
-    ${prev ? `<div class="prev"><span class="muted small">上次 ${fmtDate(prev.s.date)}：${esc(groupSets(prev.it.sets).map(chipText).join(" · ") || prev.it.src)}</span>
+    ${prev ? `<div class="prev"><span class="muted small">上次 ${fmtDate(prev.s.date)}${prev.it.v && prev.it.v !== it.v ? `（${esc(varOf(m, prev.it.v)?.n || "")}）` : ""}：${esc(groupSets(prev.it.sets).map(chipText).join(" · ") || prev.it.src)}</span>
       <button class="btn sm" data-act="usePrev">帶入</button></div>` : ""}
   </section>`;
 }
@@ -234,25 +273,26 @@ function renderEdit() {
       if (confirm(`確定刪除 ${fmtDate(draft.date)} 這堂課？`)) { S.sessions = S.sessions.filter(s => s.id !== draft.id); save().then(() => go("#/")); }
       return;
     }
-    if (act === "add") return openPicker(exId => { draft.items.push({ id: uid(), ex: exId, src: "", sets: [] }); dirty = true; renderEdit(); focusLast(); });
+    if (act === "add") return openPicker(exId => { draft.items.push({ id: uid(), ex: exId, v: defaultV(exId), src: "", sets: [] }); dirty = true; renderEdit(); focusLast(); });
     if (act === "paste") return openPaste();
-    if (act === "swap") return openPicker(id => { const it = draft.items[i]; it.ex = id; it.unsure = false; dirty = true; renderEdit(); });
+    if (act === "swap") return openPicker(id => { const it = draft.items[i]; if (it.ex !== id) { it.ex = id; it.v = defaultV(id); } it.unsure = false; dirty = true; renderEdit(); });
+    if (act === "var") { draft.items[i].v = b.dataset.v; dirty = true; return renderEdit(); }
     if (act === "ok") { draft.items[i].unsure = false; dirty = true; return renderEdit(); }
     if (act === "newFromRaw") {
       const it = draft.items[i], id = "c_" + uid().slice(0, 8);
       S.exercises[id] = { id, n: it.from, part: "", q: "", a: "", cues: [], custom: true };
-      save(); it.ex = id; it.unsure = false; dirty = true; return renderEdit();
+      save(); it.ex = id; it.v = undefined; it.unsure = false; dirty = true; return renderEdit();
     }
     if (act === "copyLast") {
       const last = S.sessions.filter(s => s.id !== draft.id).sort((a, b) => b.date.localeCompare(a.date))[0];
-      draft.items = last.items.map(it => ({ id: uid(), ex: it.ex, src: it.src, sets: [] }));
+      draft.items = last.items.map(it => ({ id: uid(), ex: it.ex, v: it.v, src: it.src, sets: [] }));
       dirty = true; return renderEdit();
     }
     if (act === "up" && i > 0) { [draft.items[i - 1], draft.items[i]] = [draft.items[i], draft.items[i - 1]]; dirty = true; return renderEdit(); }
     if (act === "down" && i < draft.items.length - 1) { [draft.items[i + 1], draft.items[i]] = [draft.items[i], draft.items[i + 1]]; dirty = true; return renderEdit(); }
-    if (act === "rm") { if (!draft.items[i].src.trim() || confirm(`移除「${ex(draft.items[i].ex).n}」？`)) { draft.items.splice(i, 1); dirty = true; renderEdit(); } return; }
+    if (act === "rm") { if (!draft.items[i].src.trim() || confirm(`移除「${fullName(draft.items[i].ex, draft.items[i].v)}」？`)) { draft.items.splice(i, 1); dirty = true; renderEdit(); } return; }
     if (act === "usePrev") {
-      const prev = prevFor(draft.items[i].ex); if (!prev) return;
+      const prev = prevFor(draft.items[i].ex, draft.items[i].v); if (!prev) return;
       draft.items[i].src = prev.it.src; dirty = true;
       const ta = card.querySelector("[data-src]"); ta.value = prev.it.src; autosize(ta);
       card.querySelector(".preview").innerHTML = previewHTML(prev.it.src);
@@ -260,6 +300,8 @@ function renderEdit() {
   };
   app.querySelectorAll("[data-src]").forEach(autosize);
 }
+// opening a <details> reveals textareas that need sizing
+document.addEventListener("toggle", e => e.target.querySelectorAll?.("textarea").forEach(autosize), true);
 function autosize(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
 function focusLast() { const all = app.querySelectorAll("[data-src]"); const t = all[all.length - 1]; if (t) { t.focus(); t.scrollIntoView({ block: "center" }); } }
 
@@ -270,8 +312,12 @@ async function saveDraft() {
   const unsure = draft.items.filter(it => it.unsure).length;
   if (unsure && !confirm(`還有 ${unsure} 個 ⚠️ 沒確認，照目前的對應儲存？`)) return;
   S.learned = S.learned || {};
-  for (const it of draft.items) if (it.from) S.learned[keyOf(it.from)] = it.ex;
-  const s = { id: draft.id, date: draft.date, note: draft.note.trim(), items: draft.items.map(it => ({ id: it.id, ex: it.ex, src: it.src.trim(), sets: parseEntry(it.src).sets })) };
+  for (const it of draft.items) if (it.from) S.learned[keyOf(it.from)] = it.v ? `${it.ex}#${it.v}` : it.ex;
+  const s = { id: draft.id, date: draft.date, note: draft.note.trim(), items: draft.items.map(it => {
+    const o = { id: it.id, ex: it.ex, src: it.src.trim(), sets: parseEntry(it.src).sets };
+    if (it.v && varOf(ex(it.ex), it.v)) o.v = it.v;
+    return o;
+  }) };
   const i = S.sessions.findIndex(x => x.id === s.id);
   if (i >= 0) S.sessions[i] = s; else S.sessions.push(s);
   sortSessions();
@@ -294,7 +340,7 @@ $("#pgo", pasteDlg).addEventListener("click", () => {
   if (r.date && (draft.isNew || !draft.items.length)) draft.date = r.date;
   for (const e of r.entries) {
     const m = matchExercise(e.raw, S.exercises, S.learned || {});
-    draft.items.push({ id: uid(), ex: m.id, src: e.src, sets: [], from: e.raw, unsure: m.status === "unsure" });
+    draft.items.push({ id: uid(), ex: m.id, v: m.id ? m.v || defaultV(m.id) : undefined, src: e.src, sets: [], from: e.raw, unsure: m.status === "unsure" });
   }
   dirty = true;
   pasteDlg.close();
@@ -314,7 +360,7 @@ function openPicker(cb) {
 function matches(m, q) {
   if (!q) return true;
   q = q.toLowerCase();
-  return [m.n, m.part, m.q, m.alias].some(t => t && String(t).toLowerCase().includes(q));
+  return [m.n, m.part, m.q, m.alias, ...variantsOf(m).map(v => v.n)].some(t => t && String(t).toLowerCase().includes(q));
 }
 function fillPicker(q) {
   const lu = lastUse();
@@ -322,7 +368,7 @@ function fillPicker(q) {
     .sort((a, b) => (lu[b.id] || "").localeCompare(lu[a.id] || "") || a.n.localeCompare(b.n, "zh-Hant"));
   $("#plist", pick).innerHTML =
     (q.trim() ? `<li><button class="newex" data-new="${esc(q.trim())}">＋ 新增動作「${esc(q.trim())}」</button></li>` : "")
-    + list.map(m => `<li><button data-id="${esc(m.id)}"><b>${esc(m.n)}</b><span class="muted small">${esc(m.part || "")}${lu[m.id] ? " · 上次 " + fmtDate(lu[m.id]) : ""}</span></button></li>`).join("");
+    + list.map(m => `<li><button data-id="${esc(m.id)}"><b>${esc(m.n)}</b><span class="muted small">${variantsOf(m).length ? `變化：${esc(variantsOf(m).map(v => v.n).join(" / "))}` : esc(m.part || "")}${lu[m.id] ? " · 上次 " + fmtDate(lu[m.id]) : ""}</span></button></li>`).join("");
 }
 $("#pq", pick).addEventListener("input", e => fillPicker(e.target.value));
 $("#pclose", pick).addEventListener("click", () => pick.close());
@@ -344,7 +390,7 @@ function viewLib() {
   for (const s of S.sessions) for (const it of s.items) count[it.ex] = (count[it.ex] || 0) + 1;
   const list = q => Object.values(S.exercises).filter(m => matches(m, q)).sort((a, b) => a.n.localeCompare(b.n, "zh-Hant"))
     .map(m => `<a class="card row-link" href="#/ex/${esc(m.id)}"><div class="grow"><div class="name">${esc(m.n)}${m.custom ? ` <span class="badge">自訂</span>` : ""}</div>
-      <div class="tag">${esc(m.part || "")}</div></div><div class="muted small right">${count[m.id] ? `${count[m.id]} 次<br>${fmtDate(lu[m.id])}` : ""}</div></a>`).join("")
+      <div class="tag">${esc(m.part || "")}</div>${variantsOf(m).length ? `<div class="tag">變化：${esc(variantsOf(m).map(v => v.n).join(" / "))}</div>` : ""}</div><div class="muted small right">${count[m.id] ? `${count[m.id]} 次<br>${fmtDate(lu[m.id])}` : ""}</div></a>`).join("")
     || `<p class="muted">找不到，可以新增一個。</p>`;
   render(`
     <header class="bar"><h1>動作庫</h1><a class="btn p" href="#/ex/new">＋ 新增動作</a></header>
@@ -369,54 +415,96 @@ function chartHTML(h) {
   </svg>`;
 }
 
-function viewEx(id) {
-  const m = S.exercises[id];
-  if (!m) return go("#/lib");
-  const h = history(id);
-  let best = null;
-  for (const { s, it } of h) { const t = topSet(it.sets); if (t && (!best || toKg(t) > toKg(best.t))) best = { t, s }; }
-  render(`
-    <header class="bar"><button class="btn" data-act="back">‹ 返回</button><h1 class="clip">${esc(m.n)}</h1><a class="btn" href="#/ex/${esc(id)}/edit">編輯</a></header>
+function viewEx(id, v) {
+  const base = S.exercises[id];
+  if (!base) return go("#/lib");
+  const vs = variantsOf(base);
+  // default: the variant you did most recently
+  if (v === undefined) v = vs.length ? defaultV(id) : "";
+  if (v && !varOf(base, v)) v = "";
+  const show = sel => {
+    const m = eff(id, sel || undefined), h = history(id, sel || undefined);
+    let best = null;
+    for (const { s, it } of h) { const t = topSet(it.sets); if (t && (!best || toKg(t) > toKg(best.t))) best = { t, s, it }; }
+    const vname = it => it.v && !sel ? `<span class="vtag">${esc(varOf(base, it.v)?.n || "")}</span>` : "";
+    render(`
+    <header class="bar"><button class="btn" data-act="back">‹ 返回</button><h1 class="clip">${esc(base.n)}</h1><a class="btn" href="#/ex/${esc(id)}/edit">編輯</a></header>
+    ${vchips(base, sel, "pickv", true)}
     <section class="card">
-      <div class="tag">${esc(m.part || "")}${m.custom ? ` <span class="badge">自訂</span>` : ""}</div>
+      <div class="tag">${esc(m.part || "")}${base.custom ? ` <span class="badge">自訂</span>` : ""}</div>
       ${fig(m.a, m.n)}
       ${(m.cues || []).length ? `<ul>${m.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : `<p class="muted small">還沒有動作要點，按「編輯」補上教練的提醒。</p>`}
       <div class="row">${yt(m)}</div>
     </section>
     <section class="card">
-      <div class="name">歷史紀錄</div>
-      ${best ? `<div class="best">最重一組：<b>${esc(fmtSet(best.t))}</b>（${fmtDate(best.s.date)}）</div>` : ""}
-      ${chartHTML(h)}
-      ${h.map(({ s, it }) => `<a class="hist" href="#/s/${s.id}"><span class="d">${fmtDate(s.date)}</span>${chipsHTML(it.sets)}</a>`).join("") || `<p class="muted small">還沒做過這個動作。</p>`}
+      <div class="name">歷史紀錄${m.vn ? `：${esc(m.vn)}` : ""}</div>
+      ${best ? `<div class="best">最重一組：<b>${esc(fmtSet(best.t))}</b>（${fmtDate(best.s.date)}${!sel && best.it.v ? "・" + esc(varOf(base, best.it.v)?.n || "") : ""}）</div>` : ""}
+      ${sel || !vs.length ? chartHTML(h) : ""}
+      ${h.map(({ s, it }) => `<a class="hist" href="#/s/${s.id}"><span class="d">${fmtDate(s.date)}</span><div class="grow">${vname(it)}${chipsHTML(it.sets)}</div></a>`).join("") || `<p class="muted small">還沒做過${m.vn ? "這個變化" : "這個動作"}。</p>`}
     </section>`, "lib");
-  app.onclick = e => { if (e.target.closest("[data-act=back]")) window.history.length > 1 ? window.history.back() : go("#/lib"); };
+    app.onclick = e => {
+      if (e.target.closest("[data-act=back]")) return window.history.length > 1 ? window.history.back() : go("#/lib");
+      const b = e.target.closest("[data-act=pickv]");
+      if (b) show(b.dataset.v);
+    };
+  };
+  show(v);
 }
 
 function viewExEdit(id) {
   const isNew = !id, m = isNew ? { id: "c_" + uid().slice(0, 8), n: "", part: "", q: "", a: "", cues: [], custom: true } : S.exercises[id];
   if (!m) return go("#/lib");
   const used = isNew ? 0 : history(id).length;
+  const usedV = vid => isNew ? 0 : history(id, vid).length;
+  let vars = structuredClone(variantsOf(m));
   const opts = `<option value="">（不顯示火柴人）</option>` + Object.keys(ANIM).map(k => `<option value="${k}" ${m.a === k ? "selected" : ""}>${esc(ANIM_LABEL[k] || k)}</option>`).join("");
+  const varsHTML = () => vars.map((x, i) => `
+      <div class="vrow" data-vi="${i}">
+        <div class="row"><input class="grow" data-vn value="${esc(x.n)}" placeholder="例：膝撐、單手、寬距"><button class="icon" data-act="vrm" aria-label="移除這個變化">✕</button></div>
+        <details${(x.cues || []).length ? " open" : ""}><summary class="muted small">這個變化自己的要點${usedV(x.id) ? `（記過 ${usedV(x.id)} 次）` : ""}</summary>
+          <textarea data-vc rows="3" placeholder="留白就用上面的共同要點">${esc((x.cues || []).join("\n"))}</textarea></details>
+      </div>`).join("");
   render(`
     <header class="bar"><button class="btn" data-act="cancel">取消</button><h1>${isNew ? "新增動作" : "編輯動作"}</h1><button class="btn p" data-act="save">儲存</button></header>
     <div class="card">
-      <label class="field">名稱<input id="en" value="${esc(m.n)}" placeholder="例：哥本哈根 單腳抬起"></label>
+      <label class="field">名稱<input id="en" value="${esc(m.n)}" placeholder="例：哥本哈根 Copenhagen Plank"></label>
       <label class="field">部位<input id="ep" value="${esc(m.part)}" placeholder="例：髖內收肌 · 側核心"></label>
       <label class="field">別名（搜尋用，選填）<input id="ea" value="${esc(m.alias || "")}" placeholder="例：Copenhagen"></label>
       <label class="field">火柴人動畫：挑一個最像的
         <select id="eanim">${opts}</select></label>
       <svg class="fig" viewBox="0 -8 120 104" data-a="${esc(m.a || "")}" id="eprev" role="img" aria-label="動畫預覽"></svg>
-      <label class="field">動作要點（一行一點）<textarea id="ec" rows="5" placeholder="教練提醒的重點…">${esc((m.cues || []).join("\n"))}</textarea></label>
+      <label class="field"><span id="eclabel">${vars.length ? "共同要點（每個變化都適用，一行一點）" : "動作要點（一行一點）"}</span><textarea id="ec" rows="5" placeholder="教練提醒的重點…">${esc((m.cues || []).join("\n"))}</textarea></label>
       <label class="field">YouTube 搜尋關鍵字（選填）<input id="eq" value="${esc(m.q || "")}" placeholder="例：copenhagen plank" autocapitalize="off"></label>
+    </div>
+    <div class="card">
+      <div class="name">變化</div>
+      <p class="muted small">同一個動作的不同做法，例如哥本哈根的「膝撐 / 摸斜對角」。記錄時點一下選變化，歷史和最重一組會分開算。</p>
+      <div id="vars">${varsHTML()}</div>
+      <button class="btn" data-act="vadd">＋ 加一個變化</button>
     </div>
     ${!isNew ? `<button class="btn wide danger" data-act="del">刪除這個動作${used ? `（已用在 ${used} 堂課，不能刪除）` : ""}</button>` : ""}
   `, "lib");
   const prev = $("#eprev");
   $("#eanim").onchange = e => { prev.dataset.a = e.target.value; draw(prev, 0); };
+  const sizeVars = () => app.querySelectorAll("[data-vc]").forEach(autosize);
+  sizeVars();
+  const redrawVars = () => { $("#vars").innerHTML = varsHTML(); sizeVars(); $("#eclabel").textContent = vars.length ? "共同要點（每個變化都適用，一行一點）" : "動作要點（一行一點）"; };
+  app.oninput = e => {
+    const row = e.target.closest("[data-vi]"); if (!row) return;
+    const x = vars[+row.dataset.vi];
+    if (e.target.matches("[data-vn]")) x.n = e.target.value;
+    if (e.target.matches("[data-vc]")) { x.cues = e.target.value.split("\n"); autosize(e.target); }
+  };
   app.onclick = async e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act;
     if (act === "cancel") return isNew ? go("#/lib") : go("#/ex/" + id);
+    if (act === "vadd") { vars.push({ id: "v" + uid().slice(0, 6), n: "" }); redrawVars(); const ins = app.querySelectorAll("[data-vn]"); ins[ins.length - 1].focus(); return; }
+    if (act === "vrm") {
+      const i = +b.closest("[data-vi]").dataset.vi, x = vars[i], n = usedV(x.id);
+      if (n) return alert(`「${x.n}」已經記在 ${n} 堂課裡，不能移除。可以改名字。`);
+      vars.splice(i, 1); return redrawVars();
+    }
     if (act === "del") {
       if (used) return alert(`這個動作已經記在 ${used} 堂課裡，先從那些課移除才能刪除。`);
       if (!confirm(`刪除「${m.n}」？`)) return;
@@ -425,11 +513,20 @@ function viewExEdit(id) {
     if (act === "save") {
       const n = $("#en").value.trim();
       if (!n) return alert("請填名稱");
+      const clean = vars.map(x => {
+        const o = { ...x, n: String(x.n || "").trim(), cues: (x.cues || []).map(c => c.trim()).filter(Boolean) };
+        if (!o.cues.length) delete o.cues;
+        return o;
+      });
+      const unnamed = clean.filter(x => !x.n);
+      if (unnamed.some(x => usedV(x.id))) return alert("有記過的變化沒有名字，請填上。");
+      const keep = clean.filter(x => x.n);
       Object.assign(m, {
         n, part: $("#ep").value.trim(), alias: $("#ea").value.trim(), a: $("#eanim").value, q: $("#eq").value.trim(),
         cues: $("#ec").value.split("\n").map(s => s.trim()).filter(Boolean),
         edited: true,
       });
+      if (keep.length) m.variants = keep; else delete m.variants;
       S.exercises[m.id] = m;
       await save();
       location.replace("#/ex/" + m.id);
@@ -478,7 +575,7 @@ async function importData(f) {
   if (!d || !Array.isArray(d.sessions) || typeof d.exercises !== "object") return alert("這不是重訓紀錄本的備份檔");
   if (!confirm(`匯入 ${d.sessions.length} 堂課？目前手機上的資料會被取代。`)) return;
   S = { v: VERSION, exercises: d.exercises, sessions: d.sessions, added: d.added || ADDED.map(x => x.id), learned: d.learned || {}, lastBackup: d.lastBackup || Date.now() };
-  mergeBuiltins(); await save(); go("#/");
+  mergeBuiltins(); migrate(); await save(); go("#/");
 }
 
 // ---------- boot ----------
@@ -487,6 +584,7 @@ async function init() {
   if (!S) { S = freshState(); }
   mergeBuiltins();
   mergeAdded();
+  migrate();
   await save();
   db.persist();
   addEventListener("hashchange", () => { if (dirty && !location.hash.startsWith("#/edit")) dirty = false; route(); });

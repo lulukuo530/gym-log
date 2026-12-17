@@ -106,7 +106,7 @@ function candidates(exercises) {
   const out = [];
   for (const ex of Object.values(exercises)) {
     out.push({ id: ex.id, v: null, m: ex });
-    for (const v of ex.variants || []) out.push({ id: ex.id, v: v.id, m: { n: `${ex.n} ${v.n}`, alias: String(ex.alias || "").split(/[,，、/]/).filter(Boolean).map(a => `${a} ${v.n}`).join(",") } });
+    for (const v of ex.variants || []) out.push({ id: ex.id, v: v.id, m: { n: `${ex.n} ${v.n}`, alias: String(ex.alias || "").split(/[,，、/]/).filter(Boolean).map(a => `${a} ${v.n}`).concat(String(v.alias || "").split(/[,，、/]/).filter(Boolean)).join(",") } });
   }
   return out;
 }

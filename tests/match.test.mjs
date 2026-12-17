@@ -29,7 +29,7 @@ test("whole paste: date and every move matched", () => {
   const r = parsePaste(PASTE, 2026);
   assert.equal(r.date, "2026-12-15");
   const got = r.entries.map(e => { const m = matchExercise(e.raw, EX); return m.v ? `${m.id}#${m.v}` : m.id; });
-  assert.deepEqual(got, ["bike", "lunge", "crawl", "hipair", "hipflexohp", "pausedl", "dl", "smithrdlrow", "pulldown#wide", "stepup"]);
+  assert.deepEqual(got, ["bike", "lunge", "crawl", "hipair", "hipflexohp", "deadlift#pause", "deadlift#hex", "smithrdlrow", "pulldown#wide", "stepup2#bar"]);
 });
 
 test("continuation lines join the move above", () => {
@@ -53,4 +53,7 @@ test("variants", () => {
   assert.equal(matchExercise("90-90 Hip Switch 起身", EX).v, "stand");
   assert.equal(matchExercise("Side SQ + Front Raise", EX).v, "raise");
   assert.equal(matchExercise("BS", EX).id, "bs");
+  assert.deepEqual(matchExercise("登階", EX), { id: "stepup2", v: null, status: "sure" });
+  assert.deepEqual(matchExercise("硬舉", EX), { id: "deadlift", v: null, status: "sure" });
+  assert.equal(matchExercise("六角槓硬舉", EX).v, "hex");
 });

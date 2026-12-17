@@ -56,4 +56,10 @@ test("variants", () => {
   assert.deepEqual(matchExercise("登階", EX), { id: "stepup2", v: null, status: "sure" });
   assert.deepEqual(matchExercise("硬舉", EX), { id: "deadlift", v: null, status: "sure" });
   assert.equal(matchExercise("六角槓硬舉", EX).v, "hex");
+  assert.deepEqual(matchExercise("單手啞鈴划船", EX), { id: "rows", v: "db", status: "sure" });
+  assert.equal(matchExercise("C-T Row 窄距", EX).v, "ct");
+  assert.equal(matchExercise("Bent Row BB", EX).v, "bb");
+  assert.equal(matchExercise("Push Up Plus", EX).v, "plus");
+  assert.equal(matchExercise("肩胛 Push Up", EX).v, "scap");
+  assert.deepEqual(matchExercise("伏地挺身", EX), { id: "pushup", v: null, status: "sure" });
 });

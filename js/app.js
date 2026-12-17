@@ -578,6 +578,29 @@ async function importData(f) {
   mergeBuiltins(); migrate(); await save(); go("#/");
 }
 
+// ---------- updates ----------
+// A new release installs a new service worker; when it takes over, reload into the new version.
+let updatePending = false;
+function setupUpdates() {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("./sw.js").then(reg => {
+    // iPhone home-screen apps resume without reloading: check again whenever the app comes back
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+  });
+  let done = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!had || done) return;
+    done = true;
+    if (!dirty) return location.reload();
+    // don't throw away a session being typed in
+    const bar = document.createElement("div");
+    bar.className = "tip update";
+    bar.textContent = "有新版本了，存好或取消這堂課後會自動更新。";
+    app.prepend(bar);
+    updatePending = true;
+  });
+}
+
 // ---------- boot ----------
 async function init() {
   try { S = await db.load(); } catch (e) { console.error(e); }
@@ -587,9 +610,13 @@ async function init() {
   migrate();
   await save();
   db.persist();
-  addEventListener("hashchange", () => { if (dirty && !location.hash.startsWith("#/edit")) dirty = false; route(); });
+  addEventListener("hashchange", () => {
+    if (dirty && !location.hash.startsWith("#/edit")) dirty = false;
+    if (updatePending && !dirty) return location.reload();
+    route();
+  });
   route();
   startAnim();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js");
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) setupUpdates();
 }
 init();

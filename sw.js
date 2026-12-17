@@ -1,6 +1,7 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
-// Bump CACHE when releasing so old files get cleaned up.
-const CACHE = "gymlog-v8";
+// Bump CACHE when releasing: the page notices the new worker and reloads itself.
+// Install bypasses the browser's HTTP cache (GitHub Pages caches files for 10 min).
+const CACHE = "gymlog-v9";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css",
   "./js/app.js", "./js/anim.js", "./js/db.js", "./js/library.js", "./js/parse.js", "./js/seed.js", "./js/match.js",
@@ -8,7 +9,7 @@ const FILES = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {

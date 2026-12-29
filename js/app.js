@@ -69,6 +69,22 @@ function migrate() {
     if (t && !S.exercises[it.ex]) { it.ex = t[0]; it.v = t[1]; }
   }
   for (const [k, val] of Object.entries(S.learned || {})) { const t = MIGRATE[val]; if (t && !S.exercises[val]) S.learned[k] = t.join("#"); }
+  adoptCustom();
+}
+// A move you added yourself (name only, no animation or cues) that the library now has:
+// move its records onto the built-in one, which comes with animation and cues.
+function adoptCustom() {
+  const byName = {};
+  for (const [id, m] of Object.entries(BUILTIN))
+    for (const n of [m.n, ...String(m.alias || "").split(/[,，、/]/)]) if (n.trim() && !byName[keyOf(n)]) byName[keyOf(n)] = id;
+  for (const [cid, c] of Object.entries(S.exercises)) {
+    if (!c.custom || c.a || (c.cues || []).length || (c.variants || []).length) continue;
+    const id = byName[keyOf(c.n)];
+    if (!id || !S.exercises[id]) continue;
+    for (const s of S.sessions) for (const it of s.items) if (it.ex === cid) { it.ex = id; delete it.v; }
+    for (const [k, v] of Object.entries(S.learned || {})) if (v === cid || String(v).startsWith(cid + "#")) S.learned[k] = id;
+    delete S.exercises[cid];
+  }
 }
 const save = () => db.save(S);
 const ex = id => S.exercises[id] || { id, n: "（已刪除的動作）", part: "", cues: [] };

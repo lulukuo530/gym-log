@@ -1,7 +1,7 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
 // Bump CACHE when releasing: the page notices the new worker and reloads itself.
 // Install bypasses the browser's HTTP cache (GitHub Pages caches files for 10 min).
-const CACHE = "gymlog-v9";
+const CACHE = "gymlog-v10";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css",
   "./js/app.js", "./js/anim.js", "./js/db.js", "./js/library.js", "./js/parse.js", "./js/seed.js", "./js/match.js",
